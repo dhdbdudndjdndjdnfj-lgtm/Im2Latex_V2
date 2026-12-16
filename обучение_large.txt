@@ -1,0 +1,26 @@
+Epoch 12: train=0.0202, val=0.1173, EM=0.712, ED=0.061, lr=9.6e-05, 83 img/s, 2825s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 13: train=0.0166, val=0.1150, EM=0.720, ED=0.050  [saved best by ed], lr=8.4e-05, 83 img/s, 2785s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 14: train=0.0133, val=0.1198, EM=0.729, ED=0.055, lr=7.2e-05, 83 img/s, 2784s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 15: train=0.0104, val=0.1268, EM=0.716, ED=0.054, lr=6.1e-05, 83 img/s, 2783s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 16: train=0.0082, val=0.1312, EM=0.730, ED=0.050, lr=5.0e-05, 83 img/s, 2783s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 17: train=0.0064, val=0.1324, EM=0.725, ED=0.051, lr=4.0e-05, 83 img/s, 2779s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 18: train=0.0049, val=0.1344, EM=0.721, ED=0.047  [saved best by ed], lr=3.1e-05, 83 img/s, 2780s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 19: train=0.0037, val=0.1402, EM=0.737, ED=0.048, lr=2.3e-05, 83 img/s, 2769s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 20: train=0.0029, val=0.1461, EM=0.733, ED=0.048, lr=1.6e-05, 83 img/s, 2775s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 21: train=0.0023, val=0.1468, EM=0.736, ED=0.050, lr=1.1e-05, 83 img/s, 2825s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 22: train=0.0019, val=0.1454, EM=0.735, ED=0.047, lr=7.1e-06, 84 img/s, 2738s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 23: train=0.0016, val=0.1464, EM=0.737, ED=0.049, lr=4.8e-06, 84 img/s, 2735s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth
+Epoch 24: train=0.0015, val=0.1462, EM=0.741, ED=0.046  [saved best by ed], lr=4.0e-06, 84 img/s, 2738s
+  last.pth сохранён (599 МБ): /content/drive/MyDrive/formula_checkpoints/20261209_120853_large/last.pth

@@ -85,7 +85,7 @@ class Decoder(nn.Module):
 
         token = torch.full((B * K, 1), START_ID, dtype=torch.long, device=device)
         scores = torch.zeros(B, K, device=device)
-        scores[:, 1:] = float("-inf")            # в начале активен только первый луч
+        scores[:, 1:] = float("-inf")            
         scores = scores.view(B * K)
         lengths = torch.zeros(B * K, dtype=torch.long, device=device)
         finished = torch.zeros(B * K, dtype=torch.bool, device=device)
@@ -103,22 +103,22 @@ class Decoder(nn.Module):
 
             logp = torch.log_softmax(logits.float(), dim=-1)      # [B*K, V]
             V = logp.size(-1)
-            logp[:, PAD_ID] = float("-inf")                       # PAD не бывает «настоящим» токеном
+            logp[:, PAD_ID] = float("-inf")                       
             if finished.any():
-                logp[finished] = float("-inf")                    # завершённый луч: только PAD, оценка не меняется
+                logp[finished] = float("-inf")                    
                 logp[finished, PAD_ID] = 0.0
 
             cand = scores.unsqueeze(1) + logp                     # [B*K, V] суммы log-вероятностей
-            new_len = lengths + (~finished).long()                # длина после этого шага
+            new_len = lengths + (~finished).long()                
             cand_norm = cand / new_len.clamp(min=1).float().pow(alpha).unsqueeze(1)
 
             top_norm, top_idx = cand_norm.view(B, K * V).topk(K, dim=-1)     # [B, K]
-            beam_idx = torch.div(top_idx, V, rounding_mode="floor")          # из какого луча
-            tok_idx = top_idx % V                                            # какой токен
-            parent = (beam_idx + batch_offset).view(-1)                      # индекс родителя в [B*K]
+            beam_idx = torch.div(top_idx, V, rounding_mode="floor")          
+            tok_idx = top_idx % V                                            
+            parent = (beam_idx + batch_offset).view(-1)                      
             token_next = tok_idx.view(-1)
 
-            scores = cand.view(B, K * V).gather(1, top_idx).view(-1)         # сырые суммы
+            scores = cand.view(B, K * V).gather(1, top_idx).view(-1)         
             seqs = torch.cat([seqs[parent], token_next.unsqueeze(1)], dim=1)
             lengths = new_len[parent]
             finished = finished[parent] | (token_next == END_ID)

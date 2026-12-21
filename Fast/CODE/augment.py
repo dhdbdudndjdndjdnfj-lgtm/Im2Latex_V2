@@ -6,10 +6,10 @@ import torch.nn.functional as F
 
 
 class GPUAugment(nn.Module):
-    """Батчевая аугментация на GPU (нет нагрузки на CPU).
+    """Батчевая аугментация на GPU 
 
     Вход x: [B, 1, H, W] float в [0, 1], штрихи = 1, фон = 0.
-    Геометрия (одно преобразование за раз): масштаб, лёгкая анизотропия, поворот, наклон (shear),
+    Геометрия: масштаб, лёгкая анизотропия, поворот, наклон (shear),
     сдвиг и плавные упругие искажения. Преобразование считается вокруг центра чернил и
     ограничивается так, чтобы формула целиком оставалась в кадре (штрихи не обрезаются).
     Затем: утолщение штрихов, размытие, яркость и шум. Часть примеров остаётся чистой.
@@ -35,7 +35,7 @@ class GPUAugment(nn.Module):
         def U(lo, hi):
             return lo + (hi - lo) * torch.rand(B, device=dev)
 
-        # ---------- прямоугольник чернил ----------
+        #прямоугольник чернил
         ink = x[:, 0] > 0.1
         cols, rows = ink.any(dim=1), ink.any(dim=2)           # [B, W], [B, H]
 
@@ -53,7 +53,7 @@ class GPUAugment(nn.Module):
         bw, bh = x1 - x0 + 1, y1 - y0 + 1
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
 
-        # ---------- матрица M = R * Shear * Scale ----------
+        #матрица M = R * Shear * Scale 
         sc = 1 + (U(0.85, 1.15) - 1) * s
         sx = sc * (1 + U(-0.08, 0.08) * s)
         sy = sc * (1 + U(-0.08, 0.08) * s)
@@ -73,13 +73,13 @@ class GPUAugment(nn.Module):
         m00, m01, m10, m11 = m00 * r, m01 * r, m10 * r, m11 * r
         ew, eh = ew * r, eh * r
 
-        # ---------- новое положение центра (сдвиг), не выходя за кадр ----------
+        #новое положение центра (сдвиг), не выходя за кадр
         dx = U(-0.03, 0.03) * W * s
         dy = U(-0.08, 0.08) * H * s
         dcx = torch.maximum(torch.minimum(cx + dx, (W - 1) - m - ew / 2), m + ew / 2)
         dcy = torch.maximum(torch.minimum(cy + dy, (H - 1) - m - eh / 2), m + eh / 2)
 
-        # ---------- обратное отображение (выход -> вход) в пикселях ----------
+        #обратное отображение (выход -> вход) в пикселях
         det = m00 * m11 - m01 * m10
         i00, i01, i10, i11 = m11 / det, -m01 / det, -m10 / det, m00 / det
         t0 = cx - (i00 * dcx + i01 * dcy)
@@ -94,7 +94,7 @@ class GPUAugment(nn.Module):
         theta = (Tn @ A @ Tp)[:, :2, :]                                          # [B, 2, 3]
         grid = F.affine_grid(theta, (B, 1, H, W), align_corners=False)
 
-        # ---------- плавные упругие искажения ----------
+        #плавные упругие искажения
         amp = 2.0 * s
         if amp > 0:
             flow = torch.randn(B, 2, 3, 9, device=dev) * amp
@@ -104,7 +104,7 @@ class GPUAugment(nn.Module):
 
         x = F.grid_sample(x, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
 
-        # ---------- «фотометрия» ----------
+        #фотометрия
         def flag(p):
             return (torch.rand(B, device=dev) < min(1.0, p * s)).view(B, 1, 1, 1)
 

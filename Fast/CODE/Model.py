@@ -19,7 +19,7 @@ from early_stoping import early_stop
 from checkpoints import save_checkpoint, load_checkpoint
 
 
-# Если на Диске не удалось записать чекпоинт (нет места, обрыв), копия пишется сюда
+# Сохранение в отсутсвии места на диске
 FALLBACK_DIR = "/content/checkpoints_local" if os.path.isdir("/content") \
     else os.path.join(tempfile.gettempdir(), "checkpoints_local")
 
@@ -77,7 +77,6 @@ class Trainer:
                   или "plateau" (снижение вдвое при застое val loss).
         augment: модуль аугментации на GPU (например GPUAugment) или None.
         compile_encoder: torch.compile для энкодера (ускорение; первая итерация долгая)."""
-        # channels_last: свёртки в смешанной точности на GPU считаются быстрее
         self.model = model.to(device=device, memory_format=torch.channels_last)
         self.train_loader = train_loader
         self.val_loader = val_loader
@@ -98,9 +97,9 @@ class Trainer:
         self.ckpt_size_est = sum(p.numel() for p in model.parameters()) * 12 * 1.1
 
         if compile_encoder and device.type == "cuda" and hasattr(self.model.encoder, "compile"):
-            import torch._dynamo as dynamo   # именно «as dynamo»: иначе имя torch станет локальным
-            dynamo.config.suppress_errors = True   # при сбое компиляции работаем без неё
-            self.model.encoder.compile()                  # in-place: ключи state_dict не меняются
+            import torch._dynamo as dynamo   
+            dynamo.config.suppress_errors = True   
+            self.model.encoder.compile()                  
 
         # weight decay не применяем к bias, нормализациям и эмбеддингам
         decay, no_decay = [], []
@@ -205,7 +204,7 @@ class Trainer:
         try:
             os.makedirs(self.ckpt_dir, exist_ok=True)
             free = shutil.disk_usage(self.ckpt_dir).free
-            if free < self.ckpt_size_est * 2.2:   # во время замены нужны старый файл и временный
+            if free < self.ckpt_size_est * 2.2:   
                 print(f"  ! Мало места для чекпоинта: свободно {free / 1e9:.1f} ГБ, "
                       f"нужно около {self.ckpt_size_est * 2.2 / 1e9:.1f} ГБ ({self.ckpt_dir})")
             return write(self.ckpt_dir)
@@ -230,7 +229,7 @@ class Trainer:
             self.best_val_loss = ckpt["best_val_loss"]
             if ckpt.get("select_by") == self.select_by and ckpt.get("val_size") == self.val_size:
                 self.best_score = ckpt.get("best_score", float("inf"))
-            else:   # другая метрика или другой размер val: прежние оценки несравнимы, начинаем отсчёт заново
+            else:   
                 print("  Метрика выбора или размер val изменились: рекорд best.pth и early stopping сброшены")
                 self.best_score = float("inf")
                 self.early = early_stop(patience=self.patience)

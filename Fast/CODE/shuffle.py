@@ -80,7 +80,7 @@ def main():
     print(f"\nРазница (перемешано - обычные):   {shuffled_mean - normal:+.4f}")
     print(f"Разница (пустые - обычные):       {blank - normal:+.4f}")
     gap = shuffled_mean - normal
-    # Пороги эвристические: ориентир, а не строгий критерий
+ 
     if gap < 0.05:
         verdict = "модель почти не использует изображение"
     elif gap < 0.2:

@@ -26,7 +26,6 @@ def _local_cache_dir():
     return "/content/cache" if os.path.isdir("/content") else os.path.join(tempfile.gettempdir(), "formula_cache")
 
 
-# Кэш по умолчанию всегда на ЛОКАЛЬНОМ диске (в Colab это /content/cache), а не рядом с кодом
 DEFAULT_CACHE_DIR = _local_cache_dir()
 
 
@@ -127,7 +126,7 @@ class CachedMathWriting(Base_dataset):
         self.path = build_cache(split, cache_dir, workers)
         self._mm = None
 
-    def _mmap(self):   # открываем лениво: отдельно в каждом процессе DataLoader
+    def _mmap(self):   
         if self._mm is None:
             self._mm = np.memmap(self.path, dtype=np.uint8, mode="r", shape=(self.n, IMG_H, IMG_W))
         return self._mm

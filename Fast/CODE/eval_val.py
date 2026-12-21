@@ -1,4 +1,4 @@
-"""Оценка обученных весов на сплите MathWriting (val или train) (реальная генерация, не teacher forcing).
+"""Оценка обученных весов на сплите MathWriting (val или train) 
 
 Считает: процент точных совпадений (exact match), средний нормированный edit distance,
 долю формул с <=1 и <=2 ошибками, точность по группам длины и сохраняет ошибки в TSV.
@@ -22,12 +22,12 @@ from metrics import edit_distance
 END_ID, UNK_ID = 2, 3
 
 
-# ===================== НАСТРОЙКИ =====================
-USE_CACHE = True                         # читать картинки из кэша (быстрее; кэш строится при первом использовании)
-CACHE_DIR = DEFAULT_CACHE_DIR   # локальный диск, не Google Диск
+#НАСТРОЙКИ
+USE_CACHE = True                         # читать картинки из кэша 
+CACHE_DIR = DEFAULT_CACHE_DIR   
 SPLIT = "val"                            # какой сплит оценивать: "val" или "train" (проверка на переобучение)
 RANDOM_SUBSET = False                    # True = случайные N примеров (для train лучше True), False = первые N
-CKPT = r"checkpoints/first_educate_check/best.pth"   # путь к весам (в Colab слэши только прямые); None = самый новый
+CKPT = r"checkpoints/first_educate_check/best.pth"   # путь к весам; None = самый новый
 N = 100                                  # сколько примеров val взять (None = все)
 BATCH = 4                                # при достатке памяти GPU можно поднять до 32
 MAX_LEN = 250                            # максимум токенов при генерации
@@ -35,7 +35,7 @@ BEAM_SIZE = 5                            # ширина луча (1 = жадна
 ALPHA = 0.7                              # нормировка на длину: 0 = нет, 1 = среднее по токенам
 WORKERS = 4                              # на Windows при проблемах поставьте 0
 SAVE_ERRORS = "val_errors.tsv"           # куда сохранить ошибки
-# =====================================================
+
 
 
 def main():
@@ -53,8 +53,6 @@ def main():
             raise SystemExit("Чекпоинт не найден: укажите путь в CKPT")
         ckpt_path = found[-1]
 
-    # Относительный путь ищем и от рабочей папки, и от папки скрипта
-    # В Colab/Jupyter переменной __file__ нет: тогда берём текущую рабочую папку
     here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
     if not os.path.isabs(ckpt_path) and not os.path.exists(ckpt_path):
         alt = os.path.join(here, ckpt_path)
@@ -62,7 +60,7 @@ def main():
             ckpt_path = alt
     if not os.path.exists(ckpt_path):
         found = []
-        for root in dict.fromkeys([here, os.getcwd()]):   # папка скрипта и рабочая папка
+        for root in dict.fromkeys([here, os.getcwd()]):  
             found += glob.glob(os.path.join(root, "**", "best.pth"), recursive=True)
         found = list(dict.fromkeys(found))
         lines = [f"Файл не найден: {ckpt_path}",
@@ -110,7 +108,7 @@ def main():
         if (b + 1) % 20 == 0 or b + 1 == len(loader):
             print(f"  {pos}/{n}  ({time.time() - t0:.0f} с)")
 
-    # ---------- метрики ----------
+    #метрики
     exact = 0
     ed_sum = 0.0
     le1 = le2 = 0
